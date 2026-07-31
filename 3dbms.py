@@ -64,7 +64,8 @@ def getPlaneInfo(M,planeAw,brPos,ccPos):
         orangeAw=orangeAw+(0,)
     SPAwSet=sorted(list({aw for col in plane for aw in col})) #does not guarantee full row coverage (row delta amount of purple rows)
     validAw=sorted(list(set(SPAwSet+[orangeAw+(0,)*(d+1) for d in range(rD)]))) #valid rows include row delta amount of rows after the orange row
-    return plane,pcc,pbr,pbp,rD,orangeAw,SPAwSet,pLnzRow,validAw
+    fullAw=sorted(list({key for col in pbp for key in col}))
+    return plane,pcc,pbr,pbp,rD,orangeAw,SPAwSet,pLnzRow,validAw,fullAw
 ##Matrix Information
 ##Engine
 def ancestorF(matrix,colPos,aw): #aw for aw-ancestors, eg (0,0,0) would be 3-ancestors 
@@ -123,7 +124,7 @@ def getBRPos(matrix,ccPos,lnzRow):
     return brPos
 
 def initialDeltaCol(M,planeAw,brPos,ccPos):
-    plane,pcc,pbr,pbp,rD,orangeAw,SPAwSet,pLnzRow,validAw=getPlaneInfo(M,planeAw,brPos,ccPos)
+    plane,pcc,pbr,pbp,rD,orangeAw,SPAwSet,pLnzRow,validAw,fullAw=getPlaneInfo(M,planeAw,brPos,ccPos)
     dCol={}
     for aw in validAw:
         if aw < orangeAw:
@@ -152,7 +153,7 @@ def expand(M):
         cm=cm+1
 
         for planeAw in plAwSet:
-            plane,pcc,pbr,pbp,rD,orangeAw,SPAwSet,pLnzRow,validAw=getPlaneInfo(M,planeAw,brPos,ccPos)
+            plane,pcc,pbr,pbp,rD,orangeAw,SPAwSet,pLnzRow,validAw,fullAw=getPlaneInfo(M,planeAw,brPos,ccPos)
             # Finite engine
             if planeAw == lnzPlane:
                 delta={}
@@ -177,7 +178,7 @@ def expand(M):
                 if planeAw not in LoAwSet:
                     LoAwSet[planeAw]=orangeAw
                 LoAw=LoAwSet[planeAw]
-                pRows=[{aw: getElement(col,aw) for aw in validAw if orangeAw+tuple([0]*rD)>=aw>orangeAw} for col in pbp]
+                pRows=[{aw: getElement(col,aw) for aw in fullAw if aw>orangeAw} for col in pbp]
                 for colPos,col in enumerate(bp_next):
                     curCol=bp_current[colPos].copy()
                     curCol.update(bp_next[colPos])
@@ -230,7 +231,7 @@ awSet=sorted(list({aw for aw in M[len(M)-1]}))
 brPos=getBRPos(M,len(M)-1,max(set(awSet)))
 ##Core Variables
 ##Output
-print(f"Expansion is {take(M,tLength)}") #use this if you want to look at dictionary hell
+#print(f"Expansion is {take(M,tLength)}") #use this if you want to look at dictionary hell
 print(f"\nM = {rFormat(M)}\n")
 print(f"Bad root is {rFormat(M[brPos])} @ {brPos}\n")
 print(f"M[{tLength}]: {rFormat(take(M,tLength))}")
